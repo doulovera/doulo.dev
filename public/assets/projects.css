@@ -1,0 +1,257 @@
+.projects, .pitch {
+  --line: 1px solid var(--glass-border);
+  --glass: linear-gradient(#222226bb, #121214cc);
+}
+/* The intro (hero + dock) is centered in the first screen, leaving room for the
+   showcase heading and the top half of its first row of cards to peek in at the bottom. */
+:root {
+  --stage-pad: clamp(32px, 6vh, 64px);
+  --showcase-gap: clamp(72px, 10vh, 112px);
+  --showcase-heading: 40px; /* h2 line + gap to the cards */
+  --card-w: calc((min(780px, 100vw - 48px) - 24px) / 3);
+  --card-h: calc(var(--card-w) * 10 / 17 + 100px); /* thumbnail + caption */
+  --peek: calc(var(--showcase-gap) + var(--showcase-heading) + var(--card-h) / 2);
+}
+.intro {
+  width: 100%;
+  min-height: calc(100vh - var(--stage-pad) - var(--peek));
+  min-height: calc(100svh - var(--stage-pad) - var(--peek));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.projects {
+  width: min(100%, 780px);
+  margin-top: var(--showcase-gap);
+  animation: reveal 0.95s var(--ease-apple) 0.24s both;
+}
+.projects h2, .pitch h2 { font-size: 19px; letter-spacing: -.03em; font-weight: 600 }
+.projects > h2 { text-align: center }
+/* Up to three cards a row; a short last row stays centered. */
+.collection { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px }
+.collection > .entry { width: calc((100% - 24px) / 3) }
+.entry, .board > * {
+  border: var(--line);
+  background: var(--glass);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.entry {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  text-decoration: none;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  transition: border-color .2s ease, background-color .2s ease, transform .3s var(--ease-apple);
+}
+.entry:hover, .entry:focus-visible { border-color: #ffffff40; background-color: #ffffff0d; outline: none }
+.entry:focus-visible { box-shadow: 0 0 0 3px rgba(10, 132, 255, .55) }
+.entry:active { transform: scale(.985) }
+.thumb { display: block; overflow: hidden }
+.thumb img { display: block; width: 100%; height: auto; object-fit: cover; transition: transform .6s var(--ease-apple) }
+.entry:hover img { transform: scale(1.04) }
+/* Screen recordings sit on the project's gradient and peek up from the bottom. */
+.thumb.framed {
+  aspect-ratio: 17 / 10;
+  display: flex;
+  align-items: flex-end;
+  padding: 14px 14px 0;
+  background: radial-gradient(ellipse at top, var(--glow), transparent 95%), var(--base);
+}
+.thumb.framed img {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 9px 9px 0 0;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-bottom: 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, .35);
+  transform-origin: bottom;
+}
+.caption { display: grid; flex: 1; align-content: start; gap: 6px; line-height: 1.4; padding: 16px 40px 16px 16px }
+.caption strong { color: var(--ink-primary); font-weight: 600; font-size: 16px; letter-spacing: -.025em }
+.entry .arrow { position: absolute; right: 16px; bottom: 16px; font-size: 17px; transition: transform .3s var(--ease-apple), color .2s ease }
+.entry:hover .arrow, .entry:focus-visible .arrow { transform: translate(2px, -2px); color: var(--ink-primary) }
+
+.planner { --base: #21121d; --glow: #8d3a6b }
+.pitch {
+  width: min(960px, 100% - 40px);
+  margin: auto;
+  isolation: isolate;
+  padding: 32px 0;
+}
+.pitch nav { animation: reveal .8s var(--ease-apple) both }
+.pitch .back-pill { margin: 0; padding: 8px 16px; font-size: 14px }
+.pitch header { margin: 46px auto 36px; text-align: center }
+.pitch .lede { color: #bcbcc2; font-size: clamp(16px, 2vw, 20px); margin-top: 14px; text-wrap: balance; animation: reveal .9s var(--ease-apple) .14s both }
+
+/* ---------- Bento board ---------- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-areas: "video video video video note note" "try try try try try try";
+  gap: 14px;
+  margin-bottom: 28px;
+  animation: reveal .95s var(--ease-apple) .22s both;
+}
+.board[data-layout="post"] { grid-template-areas: "video video video video mine mine" "note note try try try try" }
+.board[data-layout="featured"] {
+  grid-template-areas:
+    "video video video video mine mine"
+    "note note feat feat feat feat"
+    "try try feat feat feat feat";
+}
+.board > * { min-width: 0 }
+.board section { padding: clamp(18px, 2.6vw, 28px) }
+.board p { font-size: 16px; line-height: 1.55; letter-spacing: -.012em }
+
+.hero-media { grid-area: video; display: flex; align-items: center; justify-content: center }
+.hero-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: var(--ratio);
+  object-fit: contain;
+  background: #0b0b0c;
+}
+.hero-media.framed {
+  padding: clamp(14px, 2.4vw, 26px);
+  background: radial-gradient(ellipse at top, var(--glow), transparent 95%), var(--base);
+}
+.hero-media.framed .hero-video {
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+}
+
+/* ---------- Posts (each card is one link to the post on X) ---------- */
+.tile { display: flex; transition: background-color .2s ease, border-color .2s ease }
+.tile.mine { grid-area: mine }
+.tile.featured { grid-area: feat }
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-primary);
+  text-decoration: none;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.tile .post { padding: clamp(18px, 2.6vw, 28px) }
+.tile:has(.post:hover) { border-color: #ffffff40; background-color: #ffffff0d }
+.post:focus-visible { outline: 2px solid #0a84ff; outline-offset: -2px; border-radius: inherit }
+.post-head { display: flex; align-items: flex-start; gap: 10px }
+.byline { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0 }
+.byline img { width: 40px; height: 40px; border-radius: 50%; flex: none; background: #222 }
+.who { display: grid; flex: 1; min-width: 0; line-height: 1.3 }
+.who strong { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden }
+.who > span { color: var(--ink-secondary); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.who .name { overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.verified { width: 17px; height: 17px; flex: none }
+.x-logo { width: 17px; flex: none; margin-top: 3px; opacity: .85 }
+.post:hover .x-logo { opacity: 1 }
+.x-logo svg { display: block; width: 100% }
+.post-text { display: block; font-size: 15px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere }
+.mention { color: #1d9bf0 }
+.post-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  object-fit: cover;
+  border-radius: 12px;
+  border: var(--line);
+  background: #0b0b0c;
+}
+.tile.mine .post-media { margin-top: auto }
+.quote { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: var(--line); border-radius: 12px }
+.quote .byline img { width: 22px; height: 22px }
+.quote .who { display: flex; gap: 6px; align-items: baseline }
+.quote .who strong { font-size: 13px }
+.quote .who > span { font-size: 12px }
+.quote-body { display: flex; flex-direction: column; gap: 10px }
+.quote-body .post-text { font-size: 14px; color: #d0d0d5 }
+.quote-body .post-media { border-radius: 8px }
+/* In the wide tile, the quoted post's text and thumbnail sit side by side. */
+@media (min-width: 661px) {
+  .featured .quote-body { display: grid; grid-template-columns: 1fr 1.1fr; align-items: start; gap: 16px }
+}
+.stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  border-top: var(--line);
+  padding-top: 12px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+.stats strong { display: block; color: var(--ink-primary); font-size: 16px; font-weight: 600 }
+
+.note { grid-area: note; align-content: center }
+.note p { color: #c5c5cb; margin-top: 10px }
+
+/* Get the block */
+.board .try {
+  grid-area: try;
+  background: radial-gradient(ellipse at top right, var(--glow), transparent 85%), var(--base);
+}
+.get { display: flex; flex-direction: column; justify-content: center; gap: 10px }
+.get p { color: #d3d3d8; font-size: 14px }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
+.button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink-primary);
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 10px 16px;
+  transition: background-color .2s ease, transform .2s var(--ease-apple);
+}
+.button:hover { background: rgba(255, 255, 255, .18) }
+.button.primary { background: #f5f5f7; color: #111; border-color: transparent }
+.button.primary:hover { background: #ddd }
+.button:active { transform: scale(.97) }
+.button:focus-visible, .x-logo:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px }
+
+@media (prefers-reduced-motion: reduce) {
+  .projects, .pitch nav, .pitch .lede, .board { animation: none }
+  .entry, .thumb img, .entry .arrow, .button, .post { transition: none }
+  .entry:hover img { transform: none }
+}
+@media (max-width: 800px) {
+  .board { gap: 10px }
+  .board p { font-size: 14px }
+  .board[data-layout="featured"] {
+    grid-template-areas:
+      "video video video video video video"
+      "mine mine mine note note note"
+      "mine mine mine try try try"
+      "feat feat feat feat feat feat";
+  }
+  .button { padding: 9px 13px; font-size: 13px }
+}
+@media (max-width: 660px) {
+  :root { --showcase-gap: 84px; --card-h: 112px }
+  .collection > .entry { width: 100% }
+  .entry { flex-direction: row }
+  .thumb { width: 40%; flex: none; background: #101012; align-self: stretch; display: flex; align-items: center }
+  .caption { padding: 12px 36px 12px 12px; align-content: center }
+  .pitch { padding: 22px 0; width: calc(100% - 28px) }
+  .pitch header { margin: 32px auto 24px }
+  .board, .board[data-layout] { display: flex; flex-direction: column }
+  .thumb.framed { padding: 8px 0 0 8px; aspect-ratio: auto }
+  .thumb.framed img { object-position: left top; border-radius: 7px 0 0 0; border-right: 0 }
+  .hero-video { height: auto; aspect-ratio: var(--ratio-mobile, var(--ratio)); max-height: 78svh; width: auto; max-width: 100% }
+  .board p { font-size: 16px }
+}

@@ -1,5 +1,6 @@
 import { listLinks, resolveLink, type KVNamespace } from "./links";
-import { renderLandingPage, renderNotFoundPage } from "./page";
+import { renderLandingPage, renderNotFoundPage, renderProjectPage } from "./page";
+import { projects } from "./projects";
 
 interface Env {
   LINKS: KVNamespace;
@@ -23,12 +24,15 @@ export default {
       });
     }
 
-    const { pathname } = new URL(request.url);
+    const { pathname, origin } = new URL(request.url);
     const slug = decodeSlug(pathname);
 
-    if (!slug) {
-      const links = await listLinks(env.LINKS);
-      return new Response(renderLandingPage(links), {
+    const project = projects.find(item => slug === `projects/${item.slug}`);
+    if (!slug || project) {
+      const html = project
+        ? renderProjectPage(project, origin)
+        : renderLandingPage(await listLinks(env.LINKS));
+      return new Response(html, {
         headers: {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "public, max-age=300",
